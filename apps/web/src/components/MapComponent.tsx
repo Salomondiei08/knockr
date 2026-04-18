@@ -21,10 +21,6 @@ export function MapComponent({ onAreaSelected, leads = [] }: MapComponentProps) 
   const [selectedArea, setSelectedArea] = useState<number[][]>([]);
   const [isDrawing, setIsDrawing] = useState(false);
 
-  const handleAddPoint = useCallback((lat: number, lng: number) => {
-    setSelectedArea((prev) => [...prev, [lat, lng]]);
-  }, []);
-
   const handleClearArea = useCallback(() => {
     setSelectedArea([]);
   }, []);
