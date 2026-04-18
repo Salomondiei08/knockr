@@ -1,8 +1,6 @@
 "use client";
 
-import { useAuth } from "@clerk/nextjs";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { MapComponent } from "@/components/MapComponent";
 import { LeadDetailView } from "@/components/LeadDetailView";
 
@@ -22,18 +20,10 @@ interface Lead {
 }
 
 export default function Dashboard() {
-  const { userId } = useAuth();
-  const router = useRouter();
   const [leads, setLeads] = useState<Lead[]>([]);
   const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
   const [stats, setStats] = useState({ total: 0, sent: 0, replies: 0 });
   const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    if (!userId) {
-      router.push("/sign-in");
-    }
-  }, [userId, router]);
 
   const handleAreaSelected = async (coordinates: number[][]) => {
     setLoading(true);
@@ -76,10 +66,6 @@ export default function Dashboard() {
       setLoading(false);
     }
   };
-
-  if (!userId) {
-    return null;
-  }
 
   return (
     <div className="min-h-screen bg-slate-950">
