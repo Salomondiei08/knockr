@@ -6,8 +6,8 @@ import {
   checkVideoStatus,
   getVideoUrl,
 } from "./services/seedance.js";
-import { generatePitch, getVisionPromptForTrade } from "./services/bytedance-pitch.js";
-import { initializeDatabase, query } from "./db/client.js";
+import { generatePitch } from "./services/bytedance-pitch.js";
+import { initializeDatabase, supabase } from "./db/client.js";
 
 dotenv.config();
 
@@ -29,7 +29,7 @@ initializeDatabase()
   });
 
 // Health check
-app.get("/health", (req: Request, res: Response) => {
+app.get("/health", (_req: Request, res: Response) => {
   res.json({
     status: "ok",
     timestamp: new Date().toISOString(),
@@ -84,7 +84,7 @@ app.post("/api/analyze-property", async (req: Request, res: Response) => {
  */
 app.post("/api/generate-video", async (req: Request, res: Response) => {
   try {
-    const { propertyAddress, trade, beforeImage, afterDescription } = req.body;
+    const { propertyAddress, trade, beforeImage } = req.body;
 
     if (!propertyAddress || !trade || !beforeImage) {
       return res.status(400).json({
@@ -105,10 +105,14 @@ app.post("/api/generate-video", async (req: Request, res: Response) => {
 
     // Save job to database for tracking
     try {
-      await query(
-        `INSERT INTO videos (seedance_job_id, status) VALUES ($1, $2)`,
-        [seedanceResponse.jobId, seedanceResponse.status]
-      );
+      const { error } = await supabase.from("videos").insert({
+        seedance_job_id: seedanceResponse.jobId,
+        status: seedanceResponse.status,
+      });
+
+      if (error) {
+        console.warn("Could not save to database:", error);
+      }
     } catch (dbError) {
       console.warn("Could not save to database:", dbError);
     }
@@ -205,16 +209,28 @@ app.get("/api/leads", async (req: Request, res: Response) => {
       return res.status(401).json({ error: "Unauthorized" });
     }
 
-    const result = await query(
-      `SELECT l.*, p.address, p.city, p.state, p.zip, p.homeowner_name 
-       FROM leads l 
-       JOIN properties p ON l.property_id = p.id 
-       WHERE l.user_id = $1 
-       ORDER BY l.created_at DESC`,
-      [userId]
-    );
+    const { data, error } = await supabase
+      .from("leads")
+      .select(
+        `
+        *,
+        properties:property_id (
+          address,
+          city,
+          state,
+          zip,
+          homeowner_name
+        )
+      `
+      )
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false });
 
-    res.json(result.rows);
+    if (error) {
+      throw error;
+    }
+
+    res.json(data || []);
   } catch (error) {
     console.error("Error fetching leads:", error);
     res.status(500).json({ error: "Internal server error" });
@@ -231,7 +247,6 @@ app.post("/api/leads", async (req: Request, res: Response) => {
       propertyId,
       trade,
       confidence,
-      opportunity,
       reasoning,
     } = req.body;
 
@@ -239,24 +254,26 @@ app.post("/api/leads", async (req: Request, res: Response) => {
       return res.status(400).json({ error: "Missing required fields" });
     }
 
-    const result = await query(
-      `INSERT INTO leads (property_id, user_id, trade, confidence, opportunity_detected, reason, approach)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)
-       RETURNING *`,
-      [
-        propertyId,
-        userId,
+    const { data, error } = await supabase
+      .from("leads")
+      .insert({
+        property_id: propertyId,
+        user_id: userId,
         trade,
         confidence,
-        confidence >= 3,
-        reasoning,
-        "Professional assessment and custom quote",
-      ]
-    );
+        opportunity_detected: confidence >= 3,
+        reason: reasoning,
+        approach: "Professional assessment and custom quote",
+      })
+      .select();
 
-    console.log(`✓ Lead created: ${result.rows[0].id}`);
+    if (error) {
+      throw error;
+    }
 
-    res.json(result.rows[0]);
+    console.log(`✓ Lead created: ${data?.[0]?.id}`);
+
+    res.json(data?.[0] || {});
   } catch (error) {
     console.error("Error creating lead:", error);
     res.status(500).json({ error: "Internal server error" });
@@ -284,16 +301,28 @@ app.post("/api/properties", async (req: Request, res: Response) => {
       return res.status(400).json({ error: "Missing required fields" });
     }
 
-    const result = await query(
-      `INSERT INTO properties (user_id, address, city, state, zip, latitude, longitude, street_view_image_url, homeowner_name)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-       RETURNING *`,
-      [userId, address, city, state, zip, latitude, longitude, streetViewImage, homeownerName]
-    );
+    const { data, error } = await supabase
+      .from("properties")
+      .insert({
+        user_id: userId,
+        address,
+        city,
+        state,
+        zip,
+        latitude,
+        longitude,
+        street_view_image_url: streetViewImage,
+        homeowner_name: homeownerName,
+      })
+      .select();
 
-    console.log(`✓ Property created: ${result.rows[0].id}`);
+    if (error) {
+      throw error;
+    }
 
-    res.json(result.rows[0]);
+    console.log(`✓ Property created: ${data?.[0]?.id}`);
+
+    res.json(data?.[0] || {});
   } catch (error) {
     console.error("Error creating property:", error);
     res.status(500).json({ error: "Internal server error" });
