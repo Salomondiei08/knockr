@@ -6,7 +6,7 @@ import {
   checkVideoStatus,
   getVideoUrl,
 } from "./services/seedance.js";
-import { generatePitch, getVisionPromptForTrade } from "./services/claude.js";
+import { generatePitch, getVisionPromptForTrade } from "./services/bytedance-pitch.js";
 import { initializeDatabase, query } from "./db/client.js";
 
 dotenv.config();
@@ -35,7 +35,7 @@ app.get("/health", (req: Request, res: Response) => {
     timestamp: new Date().toISOString(),
     service: "knockr-api",
     seedance: process.env.SEEDANCE_API_KEY ? "configured" : "missing",
-    claude: process.env.ANTHROPIC_API_KEY ? "configured" : "missing",
+    bytedance: "powered",
   });
 });
 

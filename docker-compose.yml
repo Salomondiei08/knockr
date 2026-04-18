@@ -1,13 +1,28 @@
 version: "3.9"
 
 services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    container_name: knockr-web
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_API_URL: http://localhost:3002
+    depends_on:
+      - api
+    networks:
+      - knockr-network
+
   api:
     build:
       context: .
       dockerfile: Dockerfile
     container_name: knockr-api
     ports:
-      - "3001:3001"
+      - "3002:3001"
     environment:
       NODE_ENV: production
       PORT: 3001
