@@ -2,17 +2,19 @@
 
 import { useState, useCallback } from "react";
 
+interface Lead {
+  id: string;
+  latitude?: number;
+  longitude?: number;
+  lat?: number;
+  lng?: number;
+  confidence: number;
+  address: string;
+}
+
 interface MapComponentProps {
   onAreaSelected?: (coordinates: number[][]) => void;
   leads?: Lead[];
-}
-
-interface Lead {
-  id: string;
-  lat: number;
-  lng: number;
-  confidence: number;
-  address: string;
 }
 
 export function MapComponent({ onAreaSelected, leads = [] }: MapComponentProps) {
