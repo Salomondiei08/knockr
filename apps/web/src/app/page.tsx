@@ -1,11 +1,10 @@
 "use client";
 
-import { UserButton, useAuth } from "@clerk/nextjs";
 import Link from "next/link";
 
 export default function Home() {
-  const { userId } = useAuth();
-
+  // TODO: Integrate Supabase Auth here
+  // For hackathon: simplified navigation
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-950 to-slate-900">
       {/* Header */}
@@ -14,18 +13,9 @@ export default function Home() {
           <div className="text-2xl font-bold text-white">
             ⚡ Knockr
           </div>
-          {userId ? (
-            <div className="flex items-center gap-4">
-              <Link href="/dashboard" className="btn-primary text-sm">
-                Dashboard
-              </Link>
-              <UserButton />
-            </div>
-          ) : (
-            <Link href="/sign-in" className="btn-primary">
-              Sign In
-            </Link>
-          )}
+          <Link href="/dashboard" className="btn-primary text-sm">
+            Enter App
+          </Link>
         </div>
       </header>
 
@@ -38,15 +28,9 @@ export default function Home() {
           <p className="text-xl text-slate-300 mb-8 max-w-2xl mx-auto">
             Transform properties into personalized video pitches. Knockr analyzes real property imagery, generates before/after visuals, and produces a complete pitch package ready to send.
           </p>
-          {!userId ? (
-            <Link href="/sign-up" className="btn-primary text-lg">
-              Get Started Free
-            </Link>
-          ) : (
-            <Link href="/dashboard" className="btn-primary text-lg">
-              Go to Dashboard
-            </Link>
-          )}
+          <Link href="/dashboard" className="btn-primary text-lg">
+            Get Started
+          </Link>
         </div>
 
         {/* Feature Grid */}
