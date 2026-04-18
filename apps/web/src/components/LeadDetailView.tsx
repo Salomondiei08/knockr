@@ -22,8 +22,8 @@ interface LeadDetailViewProps {
 }
 
 export function LeadDetailView({ lead, onClose }: LeadDetailViewProps) {
-  const [videoUrl, setVideoUrl] = useState<string>("");
-  const [pitch, setPitch] = useState<string>("");
+  const [videoUrl] = useState<string>("");
+  const [pitch] = useState<string>("");
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState<"analysis" | "video" | "pitch">(
     "analysis"
