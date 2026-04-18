@@ -1,0 +1,30 @@
+{
+  "name": "knockr-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --loader ts-node/esm src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "docker:build": "docker build -t knockr-api .",
+    "docker:run": "docker run -p 3001:3001 --env-file .env knockr-api"
+  },
+  "dependencies": {
+    "axios": "^1.6.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "pg": "^8.11.3",
+    "redis": "^4.6.11",
+    "stripe": "^14.0.0"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^4.17.25",
+    "@types/node": "^20.0.0",
+    "@types/pg": "^8.20.0",
+    "ts-node": "^10.9.1",
+    "typescript": "^5.3.0"
+  }
+}
